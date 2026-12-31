@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pokernight-pp</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Лобби / Вход -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-card">
+      <div class="brand">
+        <span class="suit-accent">♠</span> pokernight-pp
+      </div>
+      <p class="subtitle">Домашний No-Limit Texas Hold'em</p>
+
+      <div class="form-group">
+        <label for="nickname">Твой никнейм</label>
+        <input type="text" id="nickname" placeholder="Например: Lewblue" maxlength="18" autocomplete="off" />
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="create">Создать стол</button>
+        <button class="tab-btn" data-tab="join">Войти по коду</button>
+      </div>
+
+      <!-- Вкладка: Создать стол -->
+      <div id="tab-create" class="tab-panel active">
+        <div class="settings-grid">
+          <div class="form-group">
+            <label for="start-stack">Стартовый стек</label>
+            <input type="number" id="start-stack" value="1000" min="100" step="100" />
+          </div>
+          <div class="form-group">
+            <label for="big-blind">Большой блайнд (BB)</label>
+            <input type="number" id="big-blind" value="20" min="2" step="2" />
+          </div>
+          <div class="form-group full-width">
+            <label for="turn-seconds">Таймер на ход</label>
+            <select id="turn-seconds">
+              <option value="0">Без таймера</option>
+              <option value="30" selected>30 секунд</option>
+              <option value="60">60 секунд</option>
+            </select>
+          </div>
+        </div>
+        <button id="btn-create" class="btn primary full-width">Создать комнату</button>
+      </div>
+
+      <!-- Вкладка: Войти по коду -->
+      <div id="tab-join" class="tab-panel">
+        <div class="form-group">
+          <label for="room-code-input">Код комнаты (5 символов)</label>
+          <input type="text" id="room-code-input" placeholder="ABC12" maxlength="5" class="code-input" autocomplete="off" />
+        </div>
+        <button id="btn-join" class="btn primary full-width">Присоединиться</button>
+      </div>
+
+      <div id="lobby-error" class="error-banner hidden"></div>
+    </div>
+  </div>
+
+  <!-- Игровой экран -->
+  <div id="game-screen" class="screen">
+    <!-- Верхняя панель -->
+    <header class="top-bar">
+      <div class="room-info">
+        <span class="room-badge" id="room-code-badge" title="Нажми, чтобы скопировать код">
+          Стол: <strong id="display-room-code">-----</strong> 📋
+        </span>
+        <span class="blinds-info" id="display-blinds">Blinds 10/20</span>
+      </div>
+
+      <div class="top-controls">
+        <button id="btn-mute" class="btn icon-btn" title="Звук">🔊</button>
+        <button id="btn-leave" class="btn ghost small">Выйти из стола</button>
+        <button id="btn-shutdown" class="btn danger small hidden" title="Полностью остановить процесс сервера">⏻ Выключить сервер</button>
+      </div>
+      
+    </header>
+
+    <!-- Область стола -->
+    <main class="table-viewport">
+      <div class="poker-table">
+        <div class="table-felt">
+          <!-- Центр стола: Банк и общие карты -->
+          <div class="table-center">
+            <div class="pot-display">
+              <span class="pot-label">POT</span>
+              <span class="pot-value" id="pot-value">0</span>
+            </div>
+
+            <div id="community-cards" class="community-cards"></div>
+
+            <!-- Сообщение о победителе / Статус ожидания -->
+            <div id="center-banner" class="center-banner hidden"></div>
+
+            <!-- Кнопки хоста (Старт / Следующая раздача) и Rebuy -->
+            <div class="center-actions">
+              <button id="btn-start-game" class="btn primary hidden">Начать раздачу</button>
+              <button id="btn-rebuy" class="btn accent hidden">Докупить фишки</button>
+            </div>
+          </div>
+
+          <!-- Места игроков (до 8) -->
+          <div id="seats-container" class="seats-container"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Нижняя панель: Лог слева + Кнопки ставок справа -->
+    <footer class="bottom-bar">
+      <div class="log-box" id="log-box"></div>
+
+      <div id="action-panel" class="action-panel hidden">
+        <div class="raise-controls">
+          <div class="preset-btns">
+            <button class="btn preset" data-preset="half">1/2 Pot</button>
+            <button class="btn preset" data-preset="pot">Pot</button>
+            <button class="btn preset" data-preset="allin">All-In</button>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="raise-slider" min="20" max="1000" step="5" value="40" />
+            <input type="number" id="raise-input" min="20" max="1000" step="5" value="40" />
+          </div>
+        </div>
+
+        <div class="main-actions">
+          <button id="btn-fold" class="btn danger">Fold</button>
+          <button id="btn-check-call" class="btn secondary">Check</button>
+          <button id="btn-raise" class="btn primary">Raise 40</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
