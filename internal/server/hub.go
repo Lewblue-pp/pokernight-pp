@@ -456,12 +456,16 @@ func (r *Room) finishHandLocked(showdown bool) {
 	r.TurnDeadline = time.Time{}
 	if showdown {
 		r.Game.Phase = poker.Showdown
+	} else {
+		r.Game.Phase = poker.Complete
 	}
 	payouts := r.Game.ResolveShowdown()
 	r.LastPayouts = nil
+
 	for i, m := range r.ActiveMembers {
 		m.Stack = r.Game.Players[i].Stack
 	}
+
 	for _, pay := range payouts {
 		handLabel := ""
 		if showdown && pay.HandRank > 0 {
@@ -478,8 +482,28 @@ func (r *Room) finishHandLocked(showdown bool) {
 			r.addLog(fmt.Sprintf("🏆 %s забирает %d", pay.Player.Name, pay.Amount))
 		}
 	}
+
 	r.InHand = false
 	r.broadcastLocked()
+
+	// Автоматически начинаем следующую раздачу через 4.5 секунды, если есть >= 2 игроков с фишками
+	gen := r.TurnGen
+	time.AfterFunc(4500*time.Millisecond, func() {
+		r.mu.Lock()
+		defer r.mu.Unlock()
+		if r.InHand || r.TurnGen != gen {
+			return
+		}
+		readyCount := 0
+		for _, m := range r.Members {
+			if m.Stack > 0 {
+				readyCount++
+			}
+		}
+		if readyCount >= 2 {
+			r.startHandLocked()
+		}
+	})
 }
 
 func (r *Room) currentMaxBet() int {

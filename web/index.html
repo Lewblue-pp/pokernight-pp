@@ -9,11 +9,12 @@
 <body>
   <!-- Лобби / Вход -->
   <div id="lobby-screen" class="screen active">
+    <div class="stars-bg"></div>
     <div class="lobby-card">
       <div class="brand">
         <span class="suit-accent">♠</span> pokernight-pp
       </div>
-      <p class="subtitle">Домашний No-Limit Texas Hold'em</p>
+      <p class="subtitle">Уютный вечерний Texas Hold'em с друзьями</p>
 
       <div class="form-group">
         <label for="nickname">Твой никнейм</label>
@@ -25,7 +26,6 @@
         <button class="tab-btn" data-tab="join">Войти по коду</button>
       </div>
 
-      <!-- Вкладка: Создать стол -->
       <div id="tab-create" class="tab-panel active">
         <div class="settings-grid">
           <div class="form-group">
@@ -48,7 +48,6 @@
         <button id="btn-create" class="btn primary full-width">Создать комнату</button>
       </div>
 
-      <!-- Вкладка: Войти по коду -->
       <div id="tab-join" class="tab-panel">
         <div class="form-group">
           <label for="room-code-input">Код комнаты (5 символов)</label>
@@ -63,6 +62,8 @@
 
   <!-- Игровой экран -->
   <div id="game-screen" class="screen">
+    <div class="stars-bg"></div>
+
     <!-- Верхняя панель -->
     <header class="top-bar">
       <div class="room-info">
@@ -74,47 +75,49 @@
 
       <div class="top-controls">
         <button id="btn-mute" class="btn icon-btn" title="Звук">🔊</button>
-        <button id="btn-leave" class="btn ghost small">Выйти из стола</button>
-        <button id="btn-shutdown" class="btn danger small hidden" title="Полностью остановить процесс сервера">⏻ Выключить сервер</button>
+        <button id="btn-leave" class="btn ghost small">Выйти</button>
+        <button id="btn-shutdown" class="btn danger small hidden" title="Остановить сервер">⏻ Выключить</button>
       </div>
-      
     </header>
 
     <!-- Область стола -->
     <main class="table-viewport">
       <div class="poker-table">
         <div class="table-felt">
-          <!-- Центр стола: Банк и общие карты -->
+          <!-- Центр стола -->
           <div class="table-center">
-            <div class="pot-display">
-              <span class="pot-label">POT</span>
-              <span class="pot-value" id="pot-value">0</span>
+            <div class="pot-pill">
+              <div class="chip-stack-icon">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="pot-text">
+                <span class="pot-label">POT</span>
+                <span class="pot-value" id="pot-value">0</span>
+              </div>
             </div>
 
             <div id="community-cards" class="community-cards"></div>
 
-            <!-- Сообщение о победителе / Статус ожидания -->
             <div id="center-banner" class="center-banner hidden"></div>
 
-            <!-- Кнопки хоста (Старт / Следующая раздача) и Rebuy -->
             <div class="center-actions">
-              <button id="btn-start-game" class="btn primary hidden">Начать раздачу</button>
+              <button id="btn-start-game" class="btn primary hidden">Начать игру</button>
               <button id="btn-rebuy" class="btn accent hidden">Докупить фишки</button>
             </div>
           </div>
 
-          <!-- Места игроков (до 8) -->
+          <!-- Игроки вокруг стола -->
           <div id="seats-container" class="seats-container"></div>
         </div>
       </div>
     </main>
 
-    <!-- Нижняя панель: Лог слева + Кнопки ставок справа -->
+    <!-- Нижняя панель -->
     <footer class="bottom-bar">
       <div class="log-box" id="log-box"></div>
 
       <div id="action-panel" class="action-panel hidden">
-        <div class="raise-controls">
+        <div id="raise-drawer" class="raise-drawer">
           <div class="preset-btns">
             <button class="btn preset" data-preset="half">1/2 Pot</button>
             <button class="btn preset" data-preset="pot">Pot</button>
@@ -126,12 +129,14 @@
           </div>
         </div>
 
-        <div class="main-actions">
-          <button id="btn-fold" class="btn danger">Fold</button>
-          <button id="btn-check-call" class="btn secondary">Check</button>
-          <button id="btn-raise" class="btn primary">Raise 40</button>
+        <div class="discord-actions">
+          <button id="btn-check-call" class="pill-btn call-btn">CHECK</button>
+          <button id="btn-fold" class="pill-btn fold-btn">FOLD</button>
+          <button id="btn-raise" class="pill-btn bet-btn">BET 40</button>
         </div>
       </div>
+
+      <div class="bottom-spacer"></div>
     </footer>
   </div>
 

@@ -71,6 +71,7 @@ type Player struct {
 	AllIn    bool
 	LastBet  int
 	TotalBet int
+	HasActed bool
 }
 
 func (p *Player) IsActive() bool {
@@ -157,6 +158,7 @@ func (g *Game) Start() {
 		p.AllIn = false
 		p.LastBet = 0
 		p.TotalBet = 0
+		p.HasActed = false
 		p.Hand = nil
 	}
 	g.Pot = 0
@@ -174,7 +176,6 @@ func (g *Game) Start() {
 
 	var sbIdx, bbIdx int
 	if len(g.Players) == 2 {
-		// Heads-up: dealer posts SB and acts first pre-flop
 		sbIdx = g.DealerIdx
 		bbIdx = (g.DealerIdx + 1) % 2
 	} else {
@@ -201,7 +202,7 @@ func (g *Game) postBlind(p *Player, amount int) {
 }
 
 func (g *Game) DealCommunity(count int) {
-	_ = g.drawCard() // burn card
+	_ = g.drawCard()
 	for i := 0; i < count; i++ {
 		g.Community = append(g.Community, g.drawCard())
 	}
@@ -229,6 +230,7 @@ func (g *Game) NextPhase() {
 func (g *Game) resetBetting() {
 	for _, p := range g.Players {
 		p.LastBet = 0
+		p.HasActed = false
 	}
 	g.ActiveIdx = (g.DealerIdx + 1) % len(g.Players)
 	if g.Players[g.ActiveIdx].Folded || g.Players[g.ActiveIdx].AllIn {
@@ -273,10 +275,12 @@ func (g *Game) PlayerAction(action Action, amount int) error {
 	switch action {
 	case ActionFold:
 		p.Folded = true
+		p.HasActed = true
 	case ActionCheck:
 		if !g.CanCheck(p) {
 			return fmt.Errorf("cannot check, bet required")
 		}
+		p.HasActed = true
 	case ActionCall:
 		toCall := g.maxBet() - p.LastBet
 		if toCall <= 0 {
@@ -291,6 +295,7 @@ func (g *Game) PlayerAction(action Action, amount int) error {
 		p.LastBet += posted
 		p.TotalBet += posted
 		g.Pot += posted
+		p.HasActed = true
 	case ActionRaise:
 		maxBet := g.maxBet()
 		if amount <= maxBet {
@@ -305,13 +310,24 @@ func (g *Game) PlayerAction(action Action, amount int) error {
 		p.LastBet += toPut
 		p.TotalBet += toPut
 		g.Pot += toPut
+		for _, other := range g.Players {
+			other.HasActed = false
+		}
+		p.HasActed = true
 	case ActionAllIn:
+		prevMax := g.maxBet()
 		posted := p.Stack
 		p.LastBet += posted
 		p.TotalBet += posted
 		g.Pot += posted
 		p.Stack = 0
 		p.AllIn = true
+		if p.LastBet > prevMax {
+			for _, other := range g.Players {
+				other.HasActed = false
+			}
+		}
+		p.HasActed = true
 	default:
 		return fmt.Errorf("unknown action: %v", action)
 	}
@@ -343,14 +359,15 @@ func (g *Game) maxBet() int {
 func (g *Game) StreetBetsMatched() bool {
 	maxBet := g.maxBet()
 	for _, p := range g.Players {
-		if p.IsActive() && !p.AllIn && p.LastBet < maxBet {
-			return false
+		if p.IsActive() && !p.AllIn {
+			if !p.HasActed || p.LastBet < maxBet {
+				return false
+			}
 		}
 	}
 	return true
 }
 
-// CalculateSidePots builds main and side pots from players' TotalBet.
 func (g *Game) CalculateSidePots() []SidePot {
 	levelMap := make(map[int]bool)
 	for _, p := range g.Players {
@@ -389,7 +406,6 @@ func (g *Game) CalculateSidePots() []SidePot {
 	return pots
 }
 
-// ResolveShowdown calculates payouts across main and side pots (handling split pots).
 func (g *Game) ResolveShowdown() []Payout {
 	var nonFolded []*Player
 	for _, p := range g.Players {
@@ -430,7 +446,7 @@ func (g *Game) ResolveShowdown() []Payout {
 		for i, w := range winners {
 			won := share
 			if i < rem {
-				won++ // odd chip goes to earliest seat
+				won++
 			}
 			w.Stack += won
 			if existing, ok := payoutMap[w.ID]; ok {
